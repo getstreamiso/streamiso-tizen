@@ -15,7 +15,7 @@
     var lines = ["App version  0.2.1", "Engine       " + navigator.userAgent];
     var mode = S.stream.mode();
     lines.push("WebRTC       " + (mode === "none" ? "not available in this engine" : "available"));
-    lines.push("Video route  " + (mode === "iframe" ? "Neko page in an iframe" : mode === "client" ? "built-in Neko client" : "none"));
+    lines.push("Video route  " + (mode === "iframe" ? "stream page in an iframe" : "none"));
     lines.push("Server       " + (S.api.server() || "none yet"));
     return lines.join("\n");
   }

@@ -4,9 +4,9 @@
 
 # StreamISO for Samsung TV
 
-A Samsung TV (Tizen) app for [StreamISO](https://github.com/rubinhos/streamiso), the self-hosted library that plays your
+A Samsung TV (Tizen) app for [StreamISO](https://github.com/getstreamiso/streamiso), the self-hosted library that plays your
 DVD images and audio CD images with their real menus. It has its own screens and controls, made for the remote. You need a
-running StreamISO server. To learn more about StreamISO itself, see [its repository](https://github.com/rubinhos/streamiso).
+running StreamISO server. To learn more about StreamISO itself, see [its repository](https://github.com/getstreamiso/streamiso).
 
 > **Vibe coded:** written with an AI assistant ([Claude](https://claude.ai)) and tested by the author.
 > **Early prototype:** tested on one TV, a 2020 model with Tizen 5.5.
@@ -17,14 +17,14 @@ running StreamISO server. To learn more about StreamISO itself, see [its reposit
 
 ## Which TVs
 
-Samsung TVs from 2020 on (Tizen 5.5 or newer). The code is kept to what Chromium M69, the 2020 engine, understands, and
-the video route is chosen by what the engine can do, not by the model:
+Samsung TVs from 2020 on (Tizen 5.5 or newer). The code is kept to what Chromium M69, the 2020 engine, understands. Every
+model shows the video the same way: the stream page of StreamISO's player in an iframe.
 
-| Model year | Tizen | Engine | Video route | Status |
-|---|---|---|---|---|
-| 2020 | 5.5 | Chromium M69 | Built-in client | Tested |
-| 2021 (for example AU8000) | 6.0 | Chromium M76 | Built-in client | Tested |
-| 2022 and later | 6.5+ | Chromium M85+ | Neko page in an iframe | Expected to work, not tested |
+| Model year | Tizen | Engine | Status |
+|---|---|---|---|
+| 2020 | 5.5 | Chromium M69 | Tested with the earlier player (Neko). The current player's page plays a DVD in Chromium 69 with H.264 on a PC; not yet seen on the TV |
+| 2021 (for example AU8000) | 6.0 | Chromium M76 | Tested with the earlier player (Neko); not yet with the current one |
+| 2022 and later | 6.5+ | Chromium M85+ | Expected to work, not tested |
 
 Older TVs have not been tried.
 
@@ -72,7 +72,7 @@ In Tizen Studio, open **Tools > Certificate Manager** and add a **Samsung** prof
 ### 5. Build and install
 
 ```sh
-git clone https://github.com/rubinhos/streamiso-tizen.git
+git clone https://github.com/getstreamiso/streamiso-tizen.git
 cd streamiso-tizen/app
 tizen build-web -e ".*"
 tizen package -t wgt -s YOUR_PROFILE -o .. -- .buildResult
@@ -113,7 +113,7 @@ reopening the disc. If it keeps stopping, it says so and offers to try again.
 
 StreamISO has no login, so do not open its ports on your router. To reach the server from another place, use
 [Tailscale](https://tailscale.com), a private VPN between your own devices, set up on the server as the
-[StreamISO README](https://github.com/rubinhos/streamiso#watching-from-another-network-tailscale) describes (Tailscale
+[StreamISO README](https://github.com/getstreamiso/streamiso#watching-from-another-network-tailscale) describes (Tailscale
 on the server, and its Tailscale IP added to `SERVER_IP`).
 
 Samsung TVs have no Tailscale app, so a TV can only use it through a device on its own network that does: a router with
