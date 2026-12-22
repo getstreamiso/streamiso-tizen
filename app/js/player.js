@@ -504,9 +504,6 @@
         tryStart();
       },
       onLost: function (reason) { S.player.streamLost(reason); },
-      onError: function (detail) {
-        failure("This TV did not accept the stream", detail + "\n\n" + navigator.userAgent, reopen);
-      },
       onAudio: function (ok) {
         if (!session) return;
         session.audible = ok;
