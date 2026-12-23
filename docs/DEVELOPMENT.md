@@ -54,11 +54,16 @@ docker run --rm -p 8090:8090 -p 8091:8091 -v "$PWD:/repo:ro" python:3.12-slim py
 
 The app picks one of two routes. **Settings** shows which one it is using.
 
-- **Neko page in an iframe,** as StreamISO's `docs/API.md` describes, on engines that can run that page.
-- **Built-in client** (a WebSocket, `RTCPeerConnection` and a `<video>`) on older engines. The current Neko page uses syntax
-  (`?.`, `??`, `||=`) that Chromium M69 cannot parse.
+- **Stream page in an iframe,** as StreamISO's `docs/API.md` describes, on engines that can run Neko's page.
+- **Built-in client** (`RTCPeerConnection` and a `<video>`) on older engines. Neko's page uses syntax (`?.`, `??`, `||=`)
+  that Chromium M69 and M76 cannot parse.
 
-The built-in client reads Neko's login answer. A 2020 TV read it without any setting on the server, but a desktop browser
+The built-in client first posts its offer to the player's `POST /api/webrtc/offer`, as StreamISO's own player (libVLC,
+since StreamISO 0.7) expects. The player answers any origin there, and the viewer password from the stream URL goes
+with the offer. When the server answers 404, or without CORS (a server still on Neko), the client talks to Neko
+instead, as below.
+
+With Neko, the built-in client uses a WebSocket and reads Neko's login answer. A 2020 TV read it without any setting on the server, but a desktop browser
 needs CORS on Neko. Without the answer the client falls back to Neko's older socket, which connected less reliably in
 testing. If you need it, in the `neko` service of StreamISO's `docker-compose.yml`:
 
@@ -76,6 +81,9 @@ The focus stays in the app, which takes it back whenever the stream's page asks 
 (`resume_apply`, then `start`), the errors and the first launch, the second address, the API key and reconnecting a stream that stops. Real key presses were used too, and GitHub Actions runs the same tests in a headless Chrome.
 
 **Tested against a real Neko, from a PC:** both video routes connect and deliver the picture.
+
+**Tested against StreamISO's own player:** the built-in client connects and delivers the picture on a 2021 TV
+(UN50AU8000, Tizen 6.0), and from a `file://` page in Chrome. A wrong password shows the player's 401.
 
 **Not tested, because it needs a TV.** Check these on one:
 

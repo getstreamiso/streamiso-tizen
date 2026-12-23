@@ -4,7 +4,8 @@
 //
 // The iframe is the route docs/API.md describes. The Neko page needs a newer engine than Tizen 5.5 gives
 // installed apps (it uses ?. ?? and ||=), and it would not load there. So when this engine cannot parse that
-// syntax, the app talks to Neko by itself: a WebSocket for the signalling, RTCPeerConnection and a <video>.
+// syntax, the app talks to the server by itself, with RTCPeerConnection and a <video>: first to StreamISO's own
+// player (libVLC, one POST with the offer), then, if the server is an older one, to Neko (a WebSocket).
 (function (S) {
   "use strict";
 
@@ -101,7 +102,7 @@
     var password = decodeURIComponent((/[?&]pwd=([^&]*)/.exec(url) || [])[1] || "");
     var socketBase = base.replace(/^http/i, "ws");
     var closed = false, ws = null, pc = null, token = null, legacy = false, reported = null;
-    var step = "signing in to Neko", variantAt = 0, errors = [], lastOffer = "", pendingCandidates = [];
+    var step = "starting", variantAt = 0, errors = [], lastOffer = "", pendingCandidates = [];
     var dropTimer = 0, gone = false;
 
     // Once, when a stream that was working stops: the player then opens a new one.
@@ -142,6 +143,12 @@
         if (legacy) send("signal/candidate", { data: JSON.stringify(e.candidate) });
         else send("signal/candidate", e.candidate.toJSON());
       };
+      watch(peer);
+      return peer;
+    }
+
+    // The picture, the sound and the network state of a peer, whichever server it talks to.
+    function watch(peer) {
       peer.oniceconnectionstatechange = function () {
         var state = peer.iceConnectionState;
         step = "network: " + state;
@@ -164,7 +171,62 @@
         var played = video.play();
         if (played && played.catch) played.catch(function () { /* unlock() tries again */ });
       };
-      return peer;
+    }
+
+    // StreamISO's own player (libVLC, since StreamISO replaced Neko): one POST with the offer, the answer back.
+    // Resolves false when the server is not that player (a Neko answers 404, without CORS), so the Neko route
+    // is tried next.
+    function offerToPlayer() {
+      var peer;
+      step = "creating the offer";
+      try {
+        peer = pc = new RTCPeerConnection({ iceServers: [] });
+      } catch (e) {
+        return Promise.reject(e);
+      }
+      watch(peer);
+      var notThisPlayer = {};
+      // Both directions are only received; the legacy options work in Plan B and in Unified Plan engines.
+      return peer.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true }).then(function (offer) {
+        return peer.setLocalDescription(offer);
+      }).then(function () {
+        return gathered(peer);
+      }).then(function () {
+        step = "sending the offer";
+        return fetch(base + "/api/webrtc/offer", {
+          method: "POST",
+          // text/plain needs no preflight
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ sdp: peer.localDescription.sdp, password: password, host: parts[2].replace(/:\d+$/, "") })
+        }).then(null, function () { throw notThisPlayer; });
+      }).then(function (res) {
+        if (res.status === 404) throw notThisPlayer;
+        return res.json().then(null, function () { return {}; }).then(function (data) {
+          if (!res.ok) throw new Error("the player answered " + res.status + (data.message ? " (" + data.message + ")" : ""));
+          return data;
+        });
+      }).then(function (answer) {
+        if (closed || peer !== pc) return true;
+        step = "answer received, waiting for the network";
+        return peer.setRemoteDescription({ type: "answer", sdp: answer.sdp }).then(function () { return true; });
+      }).then(null, function (e) {
+        if (e !== notThisPlayer) throw e;
+        try { peer.close(); } catch (err) { /* already closed */ }
+        if (pc === peer) pc = null;
+        return false;
+      });
+    }
+
+    // The offer goes with every candidate in it: wait for the engine to list its own (2 s at most).
+    function gathered(peer) {
+      return new Promise(function (resolve) {
+        if (peer.iceGatheringState === "complete") { resolve(); return; }
+        var done = false;
+        function finish() { if (!done) { done = true; resolve(); } }
+        peer.onicecandidate = function (e) { if (!e.candidate) finish(); };
+        peer.onicegatheringstatechange = function () { if (peer.iceGatheringState === "complete") finish(); };
+        setTimeout(finish, 2000);
+      });
     }
 
     function addCandidate(candidate) {
@@ -234,19 +296,28 @@
       };
     }
 
-    login(base, user, password).then(function (result) {
-      if (closed) {
-        if (result) fetch(base + "/api/logout", { method: "POST", headers: { Authorization: "Bearer " + result } }).catch(function () {});
-        return;
-      }
-      token = result;
-      if (token) {
-        connect(socketBase + "/api/ws?token=" + encodeURIComponent(token));
-      } else {
-        // The older socket takes the password in the URL, so it needs no login and no CORS.
-        legacy = true;
-        connect(socketBase + "/ws?password=" + encodeURIComponent(password) + "&username=" + encodeURIComponent(user));
-      }
+    function viaNeko() {
+      step = "signing in to Neko";
+      login(base, user, password).then(function (result) {
+        if (closed) {
+          if (result) fetch(base + "/api/logout", { method: "POST", headers: { Authorization: "Bearer " + result } }).catch(function () {});
+          return;
+        }
+        token = result;
+        if (token) {
+          connect(socketBase + "/api/ws?token=" + encodeURIComponent(token));
+        } else {
+          // The older socket takes the password in the URL, so it needs no login and no CORS.
+          legacy = true;
+          connect(socketBase + "/ws?password=" + encodeURIComponent(password) + "&username=" + encodeURIComponent(user));
+        }
+      });
+    }
+
+    offerToPlayer().then(function (handled) {
+      if (!handled && !closed) viaNeko();
+    }, function (e) {
+      if (!closed) events.onError("StreamISO's player: " + describe(e));
     });
 
     return {
