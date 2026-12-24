@@ -36,6 +36,10 @@
         common.setScreenSaver(on ? state.SCREEN_SAVER_OFF : state.SCREEN_SAVER_ON);
       } catch (e) { /* not on a TV */ }
     },
+    // The TV's address on its network, such as 192.168.0.23, or "" when it cannot tell (on a PC).
+    localAddress: function () {
+      try { return window.webapis.network.getIp() || ""; } catch (e) { return ""; }
+    },
     exit: function () {
       S.tv.exited = true;
       try { window.tizen.application.getCurrentApplication().exit(); } catch (e) { /* not on a TV */ }
