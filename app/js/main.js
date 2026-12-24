@@ -35,6 +35,7 @@
 
   function start() {
     fitWindow();
+    S.translatePage();
     window.addEventListener("resize", fitWindow);
     S.tv.registerKeys();
     S.settings.init();
