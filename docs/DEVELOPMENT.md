@@ -84,12 +84,12 @@ Until StreamISO 0.7 the player was [Neko](https://github.com/m1k1o/neko), whose 
 the app had a client of its own for Neko's protocol. The current player does not speak that protocol, and the client
 was removed.
 
-The focus stays in the app, which takes it back whenever the stream's page asks for it. DVD menu moves go to `POST /api/player/cmd`.
+The focus stays in the app, which takes it back whenever the stream's page asks for it. DVD menu moves go to `POST /api/sessions/main/command`.
 
 ## Tested and not tested
 
 **Tested on a PC (Edge), against the simulated server:** focus movement, the rule for each key, the opening order
-(`resume_apply`, then `start`), the errors and the first launch, the second address, the API key and reconnecting a stream that stops. Real key presses were used too, and GitHub Actions runs the same tests in a headless Chrome.
+(`resume_apply`, then `start`), the errors and the first launch, the second address, logging in and reconnecting a stream that stops. Real key presses were used too, and GitHub Actions runs the same tests in a headless Chrome.
 
 **Tested against the real player, in Chromium 69 with H.264** (Electron 4, the engine of 2020 TVs, on a PC): the stream
 page in an iframe connects, says `video-ready` and `audio-state` within 2 seconds, and after `play` shows a DVD at
@@ -112,6 +112,8 @@ page in an iframe connects, says `video-ready` and `audio-state` within 2 second
     keyboard open?
 11. **Reconnecting:** turn the server's network off for a moment during a film. The picture should come back without
     the disc starting over.
+12. **Splashes:** the logo when the app starts (its waves move, then it fades into the first screen), and a disc's
+    splash while it opens: is the blurred cover behind it smooth, or slow to draw?
 
 
 **Seen on a 2020 TV (Tizen 5.5, Chromium M69), with the earlier player (Neko):** the app installs and opens, opens a disc
