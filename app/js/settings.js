@@ -7,21 +7,24 @@
   var editing = null;  // the field being typed in
   var choice = "auto";
 
-  var CHOICE_NAMES = { auto: "Automatic", first: "Address", second: "Second address" };
-
   function input(id) { return S.$(id); }
 
   function diagnostics() {
-    var lines = ["App version  0.2.1", "Engine       " + navigator.userAgent];
     var mode = S.stream.mode();
-    lines.push("WebRTC       " + (mode === "none" ? "not available in this engine" : "available"));
-    lines.push("Video route  " + (mode === "iframe" ? "stream page in an iframe" : "none"));
-    lines.push("Server       " + (S.api.server() || "none yet"));
-    return lines.join("\n");
+    var rows = [
+      ["diag.version", "0.2.1"],
+      ["diag.engine", navigator.userAgent],
+      ["diag.webrtc", S.t(mode === "none" ? "diag.webrtcNo" : "diag.webrtcYes")],
+      ["diag.route", S.t(mode === "iframe" ? "diag.iframe" : "diag.none")],
+      ["diag.server", S.api.server() || S.t("diag.noServer")]
+    ];
+    var labels = rows.map(function (r) { return S.t(r[0]); });
+    var width = Math.max.apply(null, labels.map(function (l) { return l.length; })) + 2;
+    return rows.map(function (r, i) { return labels[i] + new Array(width - labels[i].length + 1).join(" ") + r[1]; }).join("\n");
   }
 
   function showChoices() {
-    S.$("settings-choice").textContent = "Use: " + CHOICE_NAMES[choice];
+    S.$("settings-choice").textContent = S.t("set.use", { choice: S.t("choice." + choice) });
     S.$("settings-diag").textContent = diagnostics();
   }
 
@@ -61,12 +64,12 @@
     var secondText = input("server2-input").value.trim();
     var second = secondText ? S.api.normalize(secondText) : "";
     var key = input("key-input").value.trim();
-    if (!first) return fail("That does not look like an address. Try 192.168.0.10:8080.");
-    if (secondText && !second) return fail("The second address does not look like an address. Try 100.101.102.103:8080.");
+    if (!first) return fail(S.t("set.badAddress"));
+    if (secondText && !second) return fail(S.t("set.badSecond"));
     if (choice === "second" && !second) choice = "auto";
     var list = choice === "first" || !second ? [first] : choice === "second" ? [second] : [first, second];
     message.className = "message ok";
-    message.textContent = "Connecting to " + list.join(" or ") + "...";
+    message.textContent = S.t("set.connecting", { list: list.join(S.t("set.or")) });
     var problems = [];
     function attempt(i) {
       if (i >= list.length) return fail(problems.join("\n"));
@@ -78,12 +81,12 @@
         onDone();
       }, function (err) {
         if (err.kind === "network") {
-          problems.push("No answer from " + list[i] + ". Check that StreamISO is running there.");
+          problems.push(S.t("set.noAnswer", { server: list[i] }));
           attempt(i + 1);
         } else if (err.status === 403) {
-          fail(list[i] + " refused the key: " + err.message + ".");
+          fail(S.t("set.refused", { server: list[i], error: S.errorText(err) }));
         } else {
-          fail("The server answered with an error: " + err.message);
+          fail(S.t("set.error", { error: S.errorText(err) }));
         }
       });
     }
@@ -123,7 +126,7 @@
       choice = saved.choice;
       message.textContent = "";
       showChoices();
-      S.$("settings-title").textContent = configured ? "Settings" : "Connect to your server";
+      S.$("settings-title").textContent = S.t(configured ? "set.title" : "set.connect");
       S.$("settings-back").hidden = !configured;
       S.show("settings");
       S.focus.setScope(S.$("settings"), configured ? S.$("settings-save") : S.$("server-field"));

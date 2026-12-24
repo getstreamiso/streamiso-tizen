@@ -18,6 +18,14 @@ docker run --rm -p 8090:8090 -p 8091:8091 -v "$PWD:/repo:ro" python:3.12-slim py
   `node tools/ci_tests.mjs /path/to/chrome` runs them headless and fails if any test fails, as GitHub Actions does on
   every push and pull request.
 
+## Words
+
+Every word the app shows is in `app/js/i18n.js`, in English and in Portuguese (Brazil), under the same keys: `S.t("key")`
+in the code, `data-t` (the text) and `data-t-label` (the button's name) in `index.html`. The TV's language picks one;
+`localStorage["streamiso.lang"] = "pt-BR"` tries the other on a PC. The server's errors are translated by their `code`
+(`err.<code>`), and a code the app does not know shows the server's English words. A test checks that both languages
+have every key.
+
 ## The remote
 
 | Where | Arrows and OK | Back |
