@@ -8,12 +8,14 @@
     37: "left", 38: "up", 39: "right", 40: "down", 13: "enter", 10009: "back",
     10252: "playpause", 415: "play", 19: "pause", 413: "stop",
     417: "forward", 412: "rewind", 10233: "next", 10232: "prev", 457: "info",
+    403: "red", 404: "green", 405: "yellow", 406: "blue",
     27: "back"  // Esc on a PC keyboard
   };
   // Letters for trying the media keys on a PC keyboard.
-  var PC_KEYS = { " ": "playpause", s: "stop", f: "forward", r: "rewind", n: "next", p: "prev", i: "info" };
+  var PC_KEYS = { " ": "playpause", s: "stop", f: "forward", r: "rewind", n: "next", p: "prev", i: "info",
+    1: "red", 2: "green", 3: "yellow", 4: "blue" };
   var REGISTER = ["MediaPlayPause", "MediaPlay", "MediaPause", "MediaStop", "MediaFastForward", "MediaRewind",
-    "MediaTrackNext", "MediaTrackPrevious", "Info"];
+    "MediaTrackNext", "MediaTrackPrevious", "Info", "ColorF0Red", "ColorF1Green", "ColorF2Yellow", "ColorF3Blue"];
 
   function hasTizen() { return typeof window.tizen !== "undefined" && !!window.tizen.application; }
 
