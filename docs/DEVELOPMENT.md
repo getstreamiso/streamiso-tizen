@@ -44,7 +44,7 @@ the TV's network (from `webapis.network.getIp()`) for `GET /api/info` on port 80
 
 | Where | Arrows and OK | Back |
 |---|---|---|
-| Catalog | Move; OK on a tab shows that library, on a disc opens its page | Leave the app |
+| Catalog | Move; OK on a tab shows that library, on a disc opens its page, on one of Watching now joins its session | Leave the app |
 | A season open in the grid | Move and open | Close the season (the focus back on its card) |
 | A disc's page | Move along the buttons and rows; OK plays (a chapter, an episode, an extra, a CD's track), marks, chooses a language or opens a person | Return to where it was opened from (the library, a person's page) |
 | A person's page | Move along their discs; OK opens one's page | Return to the disc's page it was opened from |
@@ -83,10 +83,17 @@ the TV's network (from `webapis.network.getIp()`) for `GET /api/info` on port 80
 - A menu is recognized by title 0, no duration, or a duration under 5 minutes. Real menus report a duration, so that alone
   is not enough. For 5 seconds after using the disc (any arrow or OK), Up, Down and OK stay with it even in what looks like a film.
 - The back arrow in the bar, or Stop, leaves a DVD.
+- **Watching together.** The library starts with **Watching now**: the discs playing in the server's sessions
+  (`GET /api/sessions`), with who watches them. OK on one joins its session: the TV shows it as it plays, without
+  opening or starting the disc, and Stop or the bar's back arrow return to the library and leave it playing for the
+  others. In any session, the chat and the reactions of the people watching (`GET /api/sessions/<n>/group`, every 2
+  seconds) show over the picture, and the color keys send a reaction: red ❤️, green 😂, yellow 👏, blue 🔥 (the bar
+  shows them). A command the TV may not give (its opener kept the control) shows the server's reason.
 - **Progress line:** press Up from the buttons to reach it, then Left and Right to move. The jump happens when you stop
   pressing, or right away with OK. Holding the key moves faster.
 - Media keys work anywhere in the player, when the remote has them.
-- On a PC keyboard: Esc is Back, Space is play or pause, and S, F, R, N, P and I are stop, forward, rewind, next, previous and info.
+- On a PC keyboard: Esc is Back, Space is play or pause, S, F, R, N, P and I are stop, forward, rewind, next, previous and
+  info, and 1 to 4 are the color keys.
 
 ## The video
 
