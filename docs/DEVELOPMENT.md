@@ -31,7 +31,7 @@ have every key.
 ## Servers and logins
 
 The app keeps the servers it knows in `localStorage["streamiso.servers"]`: for each, the id and name `GET /api/info` gives,
-its address and second address, which to use, and the login (`token`, sent as `Authorization: Bearer`). The one in use
+its address, and the login (`token`, sent as `Authorization: Bearer`). The one in use
 is `streamiso.current`, and opens by itself the next time. A `401` while the library loads means the login ended (the
 TV was logged out from the account page): the app forgets the token and shows the login again.
 
@@ -104,7 +104,7 @@ The focus stays in the app, which takes it back whenever the stream's page asks 
 ## Tested and not tested
 
 **Tested on a PC (Edge), against the simulated server:** focus movement, the rule for each key, the opening order
-(`resume_apply`, then `start`), the library's tabs, a disc's page, the errors and the first launch, the second address, logging in and reconnecting a stream that stops. Real key presses were used too, and GitHub Actions runs the same tests in a headless Chrome.
+(`resume_apply`, then `start`), the library's tabs, a disc's page, the errors and the first launch, a server that does not answer, logging in and reconnecting a stream that stops. Real key presses were used too, and GitHub Actions runs the same tests in a headless Chrome.
 
 **Tested against the real player, in Chromium 69 with H.264** (Electron 4, the engine of 2020 TVs, on a PC): the stream
 page in an iframe connects, says `video-ready` and `audio-state` within 2 seconds, and after `play` shows a DVD at
