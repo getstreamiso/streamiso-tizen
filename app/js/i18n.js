@@ -105,7 +105,7 @@
       "cat.allPlayed": "Everything here has been played already. Press the eye button above to show it.",
       "cat.empty": "No discs found. Add images to the media folders on the server.",
       "cat.unreachable": "Server unreachable",
-      "cat.unreachableText": "No answer from {server}.\nCheck that StreamISO is running, or give the server a second address (Switch server, Edit).",
+      "cat.unreachableText": "No answer from {server}.\nCheck that StreamISO is running there, or change the server's address (Switch server, Edit).",
       "cat.serverError": "The server answered with an error",
 
       // A disc's page, and the library's tabs
@@ -331,7 +331,7 @@
       "cat.allPlayed": "Tudo aqui já foi visto. Aperte o botão do olho, acima, para mostrar.",
       "cat.empty": "Nenhum disco encontrado. Coloque imagens nas pastas de mídia do servidor.",
       "cat.unreachable": "Servidor fora do ar",
-      "cat.unreachableText": "Sem resposta de {server}.\nConfira se o StreamISO está rodando, ou dê ao servidor um segundo endereço (Trocar servidor, Editar).",
+      "cat.unreachableText": "Sem resposta de {server}.\nConfira se o StreamISO está rodando lá, ou mude o endereço do servidor (Trocar servidor, Editar).",
       "cat.serverError": "O servidor respondeu com um erro",
 
       // A disc's page, and the library's tabs
