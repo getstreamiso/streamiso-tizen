@@ -13,6 +13,7 @@
   var opening = 0;          // counts the pages opened, so the answer of one closed meanwhile is dropped
   var poll = null;
   var onPlay = null, onBack = null;
+  var marked = {};          // watched / favorite changed on this page: an answer asked for before still says the old
   var POLL_MS = 3000;
   var SCROLL_STEP = 360;
 
@@ -159,11 +160,13 @@
   function toggle(field, send) {
     var d = disc, want = !d[field];
     d[field] = want;
+    marked[field] = want;
     drawHero(d);
     refocus(field);
     send(d.id, want).then(null, function () {
       if (disc !== d) return;
       d[field] = !want;
+      marked[field] = !want;
       drawHero(d);
       refocus(field);
       S.dialog.show({ title: S.t("dp.saveFailed"), text: "", buttons: [{ label: S.t("ok"), action: function () {} }], onBack: function () {} });
@@ -382,6 +385,7 @@
   function fetchDetail(id, mine, redraw) {
     S.api.detail(id).then(function (answer) {
       if (mine !== opening) return;
+      for (var field in marked) answer[field] = marked[field];
       disc = answer;
       if (redraw) draw(answer, true);
       else fillStills((answer.dvd && answer.dvd.thumbs) || {});
@@ -398,6 +402,7 @@
     stopPolling();
     opening++;
     disc = d;
+    marked = {};
     S.show("disc");
     S.$("dp-scroll").scrollTop = 0;
     draw(d, false);
