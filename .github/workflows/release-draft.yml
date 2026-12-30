@@ -16,3 +16,4 @@ jobs:
     with:
       files: app/config.xml app/js/util.js
       name: StreamISO for Samsung TV
+      prerelease: true
